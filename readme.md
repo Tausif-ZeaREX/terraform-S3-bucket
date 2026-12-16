@@ -130,6 +130,6 @@ aws codepipeline list-pipelines \
 
 ## 4. Important `aws-emulator` Notes
 
-* **Ephemeral In-Memory State:** `aws-emulator` stores all state in memory per instance. Restarting the emulator clears created resources and generates a new `emulator_credentials` key pair and `ca.pem` certificate.
+* **Ephemeral 2In-Memory State:** `aws-emulator` stores all state in memory per instance. Restarting the emulator clears created resources and generates a new `emulator_credentials` key pair and `ca.pem` certificate.
 * **Shell Session Scope:** Always re-run the `export` block if you open a new terminal tab or restart `aws-emulator`.
 * **Service Fidelity:** In `aws-emulator`, some services or sub-operations may return empty lists if not created yet or if unsupported by the emulator's in-memory control-plane fidelity.
