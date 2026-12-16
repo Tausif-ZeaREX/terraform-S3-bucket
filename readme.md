@@ -133,3 +133,58 @@ aws codepipeline list-pipelines \
 * **Ephemeral 2In-Memory State:** `aws-emulator` stores all state in memory per instance. Restarting the emulator clears created resources and generates a new `emulator_credentials` key pair and `ca.pem` certificate.
 * **Shell Session Scope:** Always re-run the `export` block if you open a new terminal tab or restart `aws-emulator`.
 * **Service Fidelity:** In `aws-emulator`, some services or sub-operations may return empty lists if not created yet or if unsupported by the emulator's in-memory control-plane fidelity.
+
+
+
+# Terraform & Local Emulator `.gitignore` Guide
+
+This repository uses a `.gitignore` file to keep large provider binaries, Terraform state files, local plans/variables, and local TLS/emulator credentials out of Git history.
+
+## What Gets Ignored
+
+* **Provider cache (`.terraform/`):** Prevents committing multi-hundred-megabyte provider binaries and plugin caches.
+* **State files (`*.tfstate*`):** Keeps local or environment state files out of version control.
+* **Variables & plans (`*.tfvars*`, `*tfplan*`):** Avoids committing sensitive variable values or binary plan outputs.
+* **Local overrides & CLI configs (`*override.tf*`, `.terraformrc`, `terraform.rc`):** Keeps machine-specific overrides and CLI settings local.
+* **TLS & emulator credentials (`*.pem`, `*.p12`, `emulator_credentials`):** Protects local certificates and generated emulator credentials.
+
+## Copy-Paste `.gitignore`
+
+```gitignore
+# Local .terraform directories
+**/.terraform/*
+
+# .tfstate files
+*.tfstate
+*.tfstate.*
+
+# Crash log files
+crash.log
+crash.*.log
+
+# Exclude all .tfvars files, which can contain sensitive data
+*.tfvars
+*.tfvars.json
+
+# Ignore override files as they are usually used to override resources locally
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Include override files you do wish to add to version control using negated pattern
+# !example_override.tf
+
+# Include tfplan files to ignore the plan output of command: terraform plan -out=tfplan
+*tfplan*
+
+# Ignore CLI configuration files
+.terraformrc
+terraform.rc
+
+# Ignore generated TLS/emulator credential artifacts if stored in the repo
+*.pem
+*.p12
+emulator_credentials
+
+```
