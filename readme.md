@@ -83,7 +83,12 @@ aws ec2 describe-vpcs \
 
 # Subnets
 aws ec2 describe-subnets \
-  --query 'Subnets[].{SubnetId:SubnetId,VpcId:VpcId,AZ:AvailabilityZone,Cidr:CidrBlock,Name:Tags[?Key==`Name`].Value|[0]}' \
+  --query 'Subnets[].{SubnetId:SubnetId,VpcId:VpcId,AZ:AvailabilityZone,Cidr:CidrBlock,AutoPubIp:MapPublicIpOnLaunch,Name:Tags[?Key==`Name`].Value|[0]}' \
+  --output table
+
+# Route Tables
+aws ec2 describe-route-tables \
+  --query 'RouteTables[].{RouteTableId:RouteTableId,VpcId:VpcId,Name:Tags[?Key==`Name`].Value|[0],Subnets:Associations[].SubnetId|[0],Routes:Routes[].{Dst:DestinationCidrBlock,Gw:GatewayId,Nat:NatGatewayId}}' \
   --output table
 
 # Security Groups
@@ -93,36 +98,36 @@ aws ec2 describe-security-groups \
 
 # EC2 Instances
 aws ec2 describe-instances \
-  --query 'Reservations[].Instances[].{InstanceId:InstanceId,Type:InstanceType,State:State.Name,PrivateIp:PrivateIpAddress,Name:Tags[?Key==`Name`].Value|[0]}' \
+  --query 'Reservations[].Instances[].{InstanceId:InstanceId,Type:InstanceType,State:State.Name,PrivateIp:PrivateIpAddress,PublicIp:PublicIpAddress,Name:Tags[?Key==`Name`].Value|[0]}' \
   --output table
 ```
 
 ### Load Balancing, Auto Scaling & CI/CD Tables
 
 ```bash
-# IAM Users
-aws iam list-users \
-  --query 'Users[].{UserName:UserName,UserId:UserId,Arn:Arn}' \
+# Application Load Balancers
+aws elbv2 describe-load-balancers \
+  --query 'LoadBalancers[].{Name:LoadBalancerName,Scheme:Scheme,Type:Type,State:State.Code}' \
   --output table
 
-# VPCs
-aws ec2 describe-vpcs \
-  --query 'Vpcs[].{VpcId:VpcId,CidrBlock:CidrBlock,IsDefault:IsDefault,Name:Tags[?Key==`Name`].Value|[0]}' \
+# Target Groups
+aws elbv2 describe-target-groups \
+  --query 'TargetGroups[].{Name:TargetGroupName,Port:Port,Protocol:Protocol,Path:HealthCheckPath}' \
   --output table
 
-# Subnets
-aws ec2 describe-subnets \
-  --query 'Subnets[].{SubnetId:SubnetId,VpcId:VpcId,AZ:AvailabilityZone,Cidr:CidrBlock,Name:Tags[?Key==`Name`].Value|[0]}' \
+# Auto Scaling Groups
+aws autoscaling describe-auto-scaling-groups \
+  --query 'AutoScalingGroups[].{Name:AutoScalingGroupName,Min:MinSize,Desired:DesiredCapacity,Max:MaxSize,HealthType:HealthCheckType}' \
   --output table
 
-# Security Groups
-aws ec2 describe-security-groups \
-  --query 'SecurityGroups[].{GroupId:GroupId,GroupName:GroupName,VpcId:VpcId}' \
+# S3 Artifact Buckets
+aws s3api list-buckets \
+  --query 'Buckets[].{Name:Name,CreationDate:CreationDate}' \
   --output table
 
-# EC2 Instances
-aws ec2 describe-instances \
-  --query 'Reservations[].Instances[].{InstanceId:InstanceId,Type:InstanceType,State:State.Name,PrivateIp:PrivateIpAddress,Name:Tags[?Key==`Name`].Value|[0]}' \
+# CodePipeline Pipelines
+aws codepipeline list-pipelines \
+  --query 'pipelines[].{Name:name,Version:version}' \
   --output table
 ```
 
