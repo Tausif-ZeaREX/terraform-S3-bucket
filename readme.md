@@ -11,7 +11,7 @@ Before running `aws` CLI or `terraform` commands, ensure `aws-emulator` is runni
 ### Verify Emulator Health
 
 ```bash
-curl -i --cacert "$HOME/.aws/emulator/9297/ca.pem" https://127.0.0.1:9297/_admin/health
+curl -i --cacert "$HOME/.aws/emulator/9297/ca.pem" https://127.0.0.1:9297/__admin/health
 ```
 
 ### Export Environment Variables
